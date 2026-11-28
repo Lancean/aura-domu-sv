@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.2 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.3 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.12.3-sv.2 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.12.3-sv.3 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -299,6 +299,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .wx-copy{position:relative;z-index:2;padding:30px 0 30px 38px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .wx-temp{font-size:clamp(64px,8.5vw,104px);font-weight:300;letter-spacing:-.08em;line-height:1;font-variant-numeric:tabular-nums}
 .wx-cond{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.04em}
+.wx-feel{color:var(--muted);font-size:14px;margin-top:2px}
 .wx-copy .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .wx-scene{width:100%;height:auto;display:block;color:var(--symbol);overflow:visible;margin-right:10px}
 .wx-scene .ground{stroke:currentColor;opacity:.75}
@@ -605,7 +606,7 @@ const EN = {
   'Odbiór jest dziś. Kosze powinny już stać przy drodze.':'Collection is today. The bins should already be out.','Wystaw dziś wieczorem.':'Put them out this evening.','Co wystawić jako następne':'What goes out next',
   'Kolejne terminy pojawią się, gdy rada je opublikuje.':'More dates will appear once the council publishes them.','Najbliższe terminy dla każdego kosza':'Next date for each bin','Nadchodzące odbiory':'Upcoming collections','Źródło':'Source',
   // pogoda
-  'z kierunku {d}':'from {d}','wg prognozy na tę godzinę':'from the forecast for this hour','Wiatr':'Wind','Kierunek':'Direction','Wilgotność':'Humidity','Punkt rosy':'Dew point','Ciśnienie':'Pressure','Zachmurzenie':'Cloud cover','Indeks UV':'UV index','Widoczność':'Visibility',
+  'z kierunku {d}':'from {d}','wg prognozy na tę godzinę':'from the forecast for this hour','Wiatr':'Wind','wiatr':'wind','Kierunek':'Direction','Wilgotność':'Humidity','Punkt rosy':'Dew point','Odczuwalna {t}':'Feels like {t}','odczuwalna {t}':'feels like {t}','Ciśnienie':'Pressure','Zachmurzenie':'Cloud cover','Indeks UV':'UV index','Widoczność':'Visibility',
   'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
   'Brak encji pogody w Home Assistant.':'No weather entity in Home Assistant.',
   // ogrzewanie
@@ -681,7 +682,7 @@ const SV = {
   'Odbiór jest dziś. Kosze powinny już stać przy drodze.':'Hämtning idag. Kärlen ska redan stå ute.','Wystaw dziś wieczorem.':'Ställ ut ikväll.','Co wystawić jako następne':'Vad som ska ut härnäst',
   'Kolejne terminy pojawią się, gdy rada je opublikuje.':'Fler datum visas när kommunen publicerar dem.','Najbliższe terminy dla każdego kosza':'Nästa datum för varje kärl','Nadchodzące odbiory':'Kommande hämtningar','Źródło':'Källa',
   // väder
-  'z kierunku {d}':'från {d}','wg prognozy na tę godzinę':'enligt prognosen för timmen','Wiatr':'Vind','Kierunek':'Riktning','Wilgotność':'Luftfuktighet','Punkt rosy':'Daggpunkt','Ciśnienie':'Lufttryck','Zachmurzenie':'Molnighet','Indeks UV':'UV-index','Widoczność':'Sikt',
+  'z kierunku {d}':'från {d}','wg prognozy na tę godzinę':'enligt prognosen för timmen','Wiatr':'Vind','wiatr':'vind','Kierunek':'Riktning','Wilgotność':'Luftfuktighet','Punkt rosy':'Daggpunkt','Odczuwalna {t}':'Känns som {t}','odczuwalna {t}':'känns som {t}','Ciśnienie':'Lufttryck','Zachmurzenie':'Molnighet','Indeks UV':'UV-index','Widoczność':'Sikt',
   'Słońce':'Sol','wschód':'soluppgång','zachód':'solnedgång','Wschód':'Soluppgång','Zachód':'Solnedgång','Dziś':'Idag','Jutro':'Imorgon','Czekam na prognozę z Home Assistant…':'Väntar på prognos från Home Assistant…','Najbliższe godziny':'Kommande timmar','Kolejne dni':'Kommande dagar',
   'Brak encji pogody w Home Assistant.':'Ingen väderentitet i Home Assistant.',
   // värme
@@ -1926,6 +1927,22 @@ class AuraDomu extends HTMLElement {
     this.fcFor = null;
   }
 
+  // "känns som": weather.apparent_temperature, annars `feels_like_entity`, annars beräknad
+  // (vindavkylning enligt SMHI/JAG-TI under 10 °C, Steadmans apparent temperature från 27 °C); bara för °C
+  feelsLike(a) {
+    const own = Number(a.apparent_temperature);
+    if (a.apparent_temperature != null && Number.isFinite(own)) return own;
+    const s = this.row(this.config?.feels_like_entity);
+    if (available(s) && Number.isFinite(Number(s.state))) return Number(s.state);
+    const t = Number(a.temperature), unit = a.temperature_unit || this.tempUnit();
+    if (!Number.isFinite(t) || /F/.test(unit)) return null;
+    const ws = Number(a.wind_speed), wu = String(a.wind_speed_unit || 'km/h').toLowerCase();
+    const kmh = !Number.isFinite(ws) ? null : wu === 'm/s' ? ws * 3.6 : wu === 'mph' ? ws * 1.609 : wu === 'kn' ? ws * 1.852 : ws;
+    if (t <= 10 && kmh != null && kmh > 4.8) { const v = kmh ** 0.16; return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v; }
+    const rh = Number(a.humidity);
+    if (t >= 27 && Number.isFinite(rh)) { const e = rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t)); return t + 0.33 * e - 0.7 * ((kmh ?? 0) / 3.6) - 4; }
+    return t;
+  }
   renderWeather() {
     const w = this.weatherRow();
     if (!w) { this.setHTML('#weather-body',`<p class="empty">${T('Brak encji pogody w Home Assistant.')}</p>`); return; }
@@ -1942,12 +1959,13 @@ class AuraDomu extends HTMLElement {
     const cond = base === 'sunny' && night ? 'clear-night' : base;
     const label = weatherLabels[cond] ? T(weatherLabels[cond]) : stl(cond);
     const today = daily[0];
+    const feels = this.feelsLike(a);
     const deg = v => v == null || !Number.isFinite(Number(v)) ? '—' : `${format(v)}°`;
     const dir = Number.isFinite(Number(a.wind_bearing)) ? (LANG === 'sv' ? windDirsSv : LANG === 'en' ? windDirsEn : windDirs)[Math.round(Number(a.wind_bearing) / 45) % 8] : '';
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
     const date = new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long',timeZone:tz}).format(new Date());
-    this.$('#weather-intro').textContent = `${label}, ${format(a.temperature,unit)}${a.wind_speed != null ? ` · ${T('wiatr')} ${format(a.wind_speed,a.wind_speed_unit || 'km/h')}${dir ? ` ${T('z kierunku {d}',{d:dir})}` : ''}` : ''}`;
-    const hero = `<div class="weather-hero" data-night="${night}"><div class="wx-copy"><span class="date">${escapeHTML(date)}</span><span class="wx-temp">${deg(a.temperature)}</span><span class="wx-cond">${escapeHTML(label)}</span>${fromHour ? `<small class="note-line">${escapeHTML(`${T('wg prognozy na tę godzinę')}${Number(hourNow.precipitation) > 0 ? ` · ${format(hourNow.precipitation,'mm')}` : ''}`)}</small>` : ''}
+    this.$('#weather-intro').textContent = `${label}, ${format(a.temperature,unit)}${feels != null && Math.round(feels) !== Math.round(Number(a.temperature)) ? ` (${T('odczuwalna {t}',{t:deg(Math.round(feels))})})` : ''}${a.wind_speed != null ? ` · ${T('wiatr')} ${format(a.wind_speed,a.wind_speed_unit || 'km/h')}${dir ? ` ${T('z kierunku {d}',{d:dir})}` : ''}` : ''}`;
+    const hero = `<div class="weather-hero" data-night="${night}"><div class="wx-copy"><span class="date">${escapeHTML(date)}</span><span class="wx-temp">${deg(a.temperature)}</span><span class="wx-cond">${escapeHTML(label)}</span>${feels != null ? `<span class="wx-feel">${escapeHTML(T('Odczuwalna {t}',{t:deg(Math.round(feels))}))}</span>` : ''}${fromHour ? `<small class="note-line">${escapeHTML(`${T('wg prognozy na tę godzinę')}${Number(hourNow.precipitation) > 0 ? ` · ${format(hourNow.precipitation,'mm')}` : ''}`)}</small>` : ''}
       <div class="chips">${today ? chip('thermo',`${deg(today.temperature)} / ${deg(today.templow)}`) : ''}${a.humidity != null ? chip('water',`${format(a.humidity)}%`) : ''}${a.wind_speed != null ? chip('wind',`${format(a.wind_speed,a.wind_speed_unit || 'km/h')}`) : ''}</div></div>
       ${weatherScene(cond,night,Number(a.temperature))}</div>`;
     const row = (k,v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
@@ -2367,7 +2385,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

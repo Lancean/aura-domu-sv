@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.3-sv.3 — känns som
+
+- Väder: "Känns som" under temperaturen och i rubriken. Tar `apparent_temperature` från väderentiteten om den finns, annars en egen sensor (`feels_like_entity`), annars beräknad: vindavkylning (samma formel som SMHI) under 10 °C och Steadmans apparent temperature från 27 °C.
+
 ## 0.12.3-sv.2 — elpris i kronor
 
 - Elpriset visas i entitetens egen valuta: SEK → "3,82 kr/kWh" (tidigare hårdkodat "p/kWh", brittiska pence). EUR visas som c/kWh, GBP som p/kWh. Kostnader i SEK visas som "221,67 kr".
