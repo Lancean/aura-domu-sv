@@ -1,3 +1,5 @@
+> **Svensk fork.** Den här forken lägger till svenska (och behåller engelska), tar bort F1-fliken och låter snabbval vara skript. Se [CHANGELOG](CHANGELOG.md). Uppströms: [krystianokris/aura-domu](https://github.com/krystianokris/aura-domu).
+
 <h1 align="center">Aura domu</h1>
 
 <p align="center"><b>A full-screen dashboard card for Home Assistant</b><br>Home, rooms, climate, heating, weather, energy, security, bin collection and Formula 1 — in one card.</p>
