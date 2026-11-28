@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.3-sv.2 — elpris i kronor
+
+- Elpriset visas i entitetens egen valuta: SEK → "3,82 kr/kWh" (tidigare hårdkodat "p/kWh", brittiska pence). EUR visas som c/kWh, GBP som p/kWh. Kostnader i SEK visas som "221,67 kr".
+
 ## 0.12.3-sv.1 — svensk fork
 
 - **Svenska** som nytt språk (ordlista `SV`, datum och tal i `sv-SE`, svensk sortering och vindriktningar). Väljs automatiskt när HA-profilen är svensk (även norska/danska), eller med `language: sv`. Saknas en svensk översättning visas engelska.
