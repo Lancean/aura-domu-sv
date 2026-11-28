@@ -21,7 +21,7 @@ const iso = t => new Date(t).toISOString();
 const day = n => new Date(now + n * D).toLocaleDateString('en-CA');
 const hour = new Date().getHours();
 function build(lang) {
-const L = (pl, en) => lang === 'en' ? en : pl;
+const L = (pl, en) => lang !== 'pl' ? en : pl;
 const S = {};
 const put = (id, state, attributes = {}) => { S[id] = {entity_id: id, state: String(state), attributes, last_changed: iso(now - 20 * 60e3), last_updated: iso(now)}; };
 const sens = (id, v, unit, dc, name) => put(id, v, {unit_of_measurement: unit, device_class: dc, friendly_name: name});
@@ -197,10 +197,10 @@ hass = {states: {}, entities: {}, devices: {}, areas: {}, user: {name: 'Ania', i
   }};
 let data = build('pl');
 el.setConfig(data.config);
-if (el.lang === 'en') { data = build('en'); el.setConfig(data.config); }
+if (el.lang !== 'pl') { data = build(el.lang); el.setConfig(data.config); }
 if (forcedTheme) el.themeMode = forcedTheme;
 hass.states = data.S;
-hass.user.name = el.lang === 'en' ? 'Anna' : 'Ania';
+hass.user.name = el.lang !== 'pl' ? 'Anna' : 'Ania';
 document.documentElement.lang = el.lang;
 el.hass = hass;
 // przełącznik języka w Ustawieniach: wymyślony dom też zmienia język

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.3-sv.1 — svensk fork
+
+- **Svenska** som nytt språk (ordlista `SV`, datum och tal i `sv-SE`, svensk sortering och vindriktningar). Väljs automatiskt när HA-profilen är svensk (även norska/danska), eller med `language: sv`. Saknas en svensk översättning visas engelska.
+- Språkväljaren i Inställningar: Som i Home Assistant, Svenska, English. Polska finns kvar i koden men visas inte i väljaren.
+- **F1 borttaget**: fliken, chippet på startsidan, F1 Sensor-koden, bilbilden och dess CSS (kortet krympte från 268 kB till ~224 kB).
+- **Snabbval kan vara skript**: `scenes:` tar nu även `script.*` (körs med `script.turn_on`), inte bara `scene.*`.
+- Demo: `?lang=sv` visar demohuset med svensk text.
+
 ## 0.12.3 — poprawki z drugiego audytu
 
 - Kliknięcie w trakcie animacji nie może już nacisnąć wyszarzonego przycisku; „+/−” nic nie wysyła do wyłączonego albo niedostępnego termostatu.
