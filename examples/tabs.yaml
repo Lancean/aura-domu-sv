@@ -26,6 +26,18 @@ energy_page:
   gas_cost: sensor.gaz_koszt_dzis
   water_yday: sensor.woda_wczoraj
   water_cost: sensor.woda_koszt_wczoraj
+  # stapeldiagram elpris idag + imorgon (15 min / 60 min) under Mätare — antingen en sensor med prislistor i attributen …
+  price_chart:
+    entity: sensor.nordpool_kwh_se4_sek       # raw_today/raw_tomorrow, today/tomorrow, prices, data …
+  # … eller direkt från den inbyggda Nord Pool-integrationen (spot SEK/MWh exkl. moms) räknat till totalpris:
+  # price_chart:
+  #   nordpool: {config_entry: 01K…, area: SE4}
+  #   vat: 0.25                               # moms på spotpriset
+  #   markup: 0.12                            # påslag kr/kWh
+  #   extra_entities:                         # t.ex. nätavgift och energiskatt i öre/kWh
+  #     - {entity: input_number.eloverforing, factor: 0.01}
+  #     - {entity: input_number.energiskatt, factor: 0.01}
+  #   unit: öre                               # öre (standard) eller kr
   devices:
     - {name: Pralka, today: sensor.pralka_energia_dzis, power: sensor.pralka_moc}
     - {name: Lodówka, today: sensor.lodowka_energia_dzis}

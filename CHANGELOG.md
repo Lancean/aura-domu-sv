@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.3-sv.4 — elpris som stapeldiagram
+
+- Energi → Mätare: nytt kort "Elpris idag och imorgon" med en stapel per kvart (eller timme), färgad från grönt (billigt) till orange (dyrt). Passerade kvartar tonas ned och den aktuella markeras. Välj 15 min / 60 min och Idag / Imorgon / 2 dagar; tryck i diagrammet för att se priset för en viss tid. Visar snittpris, lägsta och högsta med tid. Valen sparas per enhet.
+- Konfiguration `energy_page.price_chart`: en sensor med prislistor i attributen (`raw_today`/`raw_tomorrow`, `today`/`tomorrow`, `prices`, `data` …), eller den inbyggda Nord Pool-integrationen (`nordpool: {config_entry, area}`) räknad till totalpris med `vat`, `markup` och `extra_entities` (t.ex. nätavgift och energiskatt i öre).
+
 ## 0.12.3-sv.3 — känns som
 
 - Väder: "Känns som" under temperaturen och i rubriken. Tar `apparent_temperature` från väderentiteten om den finns, annars en egen sensor (`feels_like_entity`), annars beräknad: vindavkylning (samma formel som SMHI) under 10 °C och Steadmans apparent temperature från 27 °C.
