@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.3 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.4 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.12.3-sv.3 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.12.3-sv.4 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -264,6 +264,31 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .cards .tile{min-height:180px;justify-content:flex-start}
 .cards .card-body{justify-content:flex-start}
+.price-tile{min-height:0;margin-top:15px;width:100%;gap:12px}
+.pc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+.pc-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.pc-seg{display:inline-flex;gap:3px;padding:3px;border-radius:15px;background:var(--concave);box-shadow:var(--sunken-sm)}
+.pc-seg .mini{min-height:28px;padding:0 11px;background:none;border-color:transparent;box-shadow:none;color:var(--muted)}
+.pc-seg .mini[aria-pressed=true]{background:var(--convex);border-color:var(--edge);box-shadow:var(--raised-xs);color:var(--ink)}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;width:100%;flex-wrap:wrap}
+.pc-top>div:first-child{display:flex;flex-direction:column;gap:3px}
+.pc-top small,.pc-note{color:var(--muted);font-size:12px}
+.pc-top .device-rows{width:auto;min-width:220px;flex:0 1 300px}
+.pc-plot{display:grid;grid-template-columns:34px 1fr;width:100%;row-gap:6px}
+.pc-y,.pc-area{position:relative;height:190px}
+.pc-y span{position:absolute;right:8px;transform:translateY(-50%);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pc-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pc-grid line{stroke:color-mix(in srgb,var(--muted) 18%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.pc-area rect{fill:color-mix(in oklch,var(--hot) var(--t),var(--aqua));transition:opacity .2s}
+.pc-area rect.past{opacity:.38}
+.pc-area rect.on{fill:var(--accent)}
+.pc-now,.pc-mid{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed color-mix(in srgb,var(--ink) 45%,transparent);pointer-events:none}
+.pc-mid{border-left-style:solid;border-color:color-mix(in srgb,var(--muted) 30%,transparent)}
+.pc-days b{position:absolute;top:-2px;transform:translateX(-50%);font-size:11px;font-weight:500;color:var(--muted);z-index:1}
+.pc-hit{position:absolute;inset:0;background:none;border:0;padding:0;cursor:crosshair;z-index:2}
+.pc-x{position:relative;height:14px}
+.pc-x span{position:absolute;transform:translateX(-50%);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.pc-y,.pc-area{height:160px}.pc-plot{grid-template-columns:28px 1fr}.pc-top .device-rows{flex-basis:100%}}
 .device-rows{display:grid;gap:5px;width:100%;position:relative;z-index:1;margin-top:4px}
 .device-rows div{display:flex;justify-content:space-between;gap:10px;font-size:12px;border-bottom:1px solid color-mix(in srgb,var(--muted) 14%,transparent);padding-bottom:4px}
 .device-rows span{color:var(--muted)}
@@ -595,6 +620,7 @@ const EN = {
   'wilgotność':'humidity','okno otwarte':'window open','Średnio {t} w {n}':'Average {t} across {n}','Brak odczytów temperatury':'No temperature readings','Na zewnątrz':'Outside','Pomieszczenia':'Rooms','Termostaty i klimatyzacja':'Thermostats and air conditioning',
   'Moc teraz':'Power now','Prąd dziś':'Electricity today','Koszt':'Cost','Wczoraj':'Yesterday','Opłata stała':'Standing charge','Cena prądu':'Electricity price','Następna':'Next','Tanie grzanie':'Cheap heating','Gaz dziś':'Gas today','Objętość':'Volume','Stawka':'Rate',
   'Woda wczoraj':'Water yesterday','Woda':'Water','Ścieki':'Sewerage','Odczyt':'Reading','dziś':'today','Dom pobiera teraz {p}':'The house is drawing {p}','Zużycie i koszty z liczników':'Usage and costs from your meters','Liczniki':'Meters',
+  'Cena prądu na dziś i jutro':'Electricity price today and tomorrow','Pobieram ceny…':'Fetching prices…','Brak cen':'No prices','2 dni':'2 days','teraz':'now','Średnio':'Average','Najniżej':'Lowest','Najwyżej':'Highest','Wybierz czas':'Pick a time','Z podatkami, marżą i opłatą sieciową':'Including taxes, markup and grid fees',
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
@@ -671,6 +697,7 @@ const SV = {
   'wilgotność':'luftfuktighet','okno otwarte':'fönster öppet','Średnio {t} w {n}':'Snitt {t} i {n}','Brak odczytów temperatury':'Inga temperaturavläsningar','Na zewnątrz':'Ute','Pomieszczenia':'Rum','Termostaty i klimatyzacja':'Termostater och luftkonditionering',
   'Moc teraz':'Effekt nu','Prąd dziś':'El idag','Koszt':'Kostnad','Wczoraj':'Igår','Opłata stała':'Fast avgift','Cena prądu':'Elpris','Następna':'Nästa','Tanie grzanie':'Billig värme','Gaz dziś':'Gas idag','Objętość':'Volym','Stawka':'Pris',
   'Woda wczoraj':'Vatten igår','Woda':'Vatten','Ścieki':'Avlopp','Odczyt':'Mätarställning','dziś':'idag','Dom pobiera teraz {p}':'Huset drar {p} just nu','Zużycie i koszty z liczników':'Förbrukning och kostnader från mätarna','Liczniki':'Mätare',
+  'Cena prądu na dziś i jutro':'Elpris idag och imorgon','Pobieram ceny…':'Hämtar priser…','Brak cen':'Inga priser','2 dni':'2 dagar','teraz':'nu','Średnio':'Snittpris','Najniżej':'Lägst','Najwyżej':'Högst','Wybierz czas':'Välj tid','Z podatkami, marżą i opłatą sieciową':'Inklusive skatter, påslag och nätavgifter',
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'Ingen av entiteterna i ”energy_page” hittades i Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Lägg till en ”energy_page”-sektion i kortets konfiguration.',
   // säkerhet
   'Wszystko w porządku':'Allt är lugnt','brak odczytu':'ingen avläsning','Niepełne dane':'Ofullständiga data','Alarm!':'Larm!','{n} bez odczytu':'{n} utan avläsning','słaba bateria':'lågt batteri','słabe baterie':'låga batterier','słabych baterii':'låga batterier','Czujniki działają, nie ma alarmów':'Sensorerna fungerar, inga larm','Tryb ochrony':'Larmläge','Okna':'Fönster','Wycieki i czad':'Läckage och kolmonoxid','Ruch i obecność':'Rörelse och närvaro',
@@ -1758,8 +1785,150 @@ class AuraDomu extends HTMLElement {
       return this.entityTile(row,{name:d.name,glyph:'bolt',toggle:false,state:[today && `${T('dziś')} ${this.stateText(today)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
     }).join('');
     this.$('#energy-intro').textContent = energy && available(energy) ? T('Dom pobiera teraz {p}',{p:this.stateText(energy)}) : T('Zużycie i koszty z liczników');
-    const body = this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
+    const chart = this.priceChart(e.price_chart);
+    const body = this.block('Liczniki','bolt',cards || chart ? `${cards ? `<div class="cards">${cards}</div>` : ''}${chart}` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
+  }
+
+  /* ---------- elpris per kvart/timme: stapeldiagram idag + imorgon ---------- */
+  // energy_page.price_chart: { entity } (attribut med dagens/morgondagens priser) eller { nordpool: {config_entry, area} } + vat/markup/extra_entities
+  priceView() {
+    if (!this.pcView) { try { this.pcView = JSON.parse(localStorage.getItem('aura-domu:price') || '{}') || {}; } catch { this.pcView = {}; } }
+    return this.pcView;
+  }
+  setPriceView(key,value) {
+    this.pcView = {...this.priceView(),[key]:value,pick:null};
+    try { const {res,range} = this.pcView; localStorage.setItem('aura-domu:price',JSON.stringify({res,range})); } catch {}
+    this.queue();
+  }
+
+  // gör om pris (kr/kWh) till totalpris: moms, påslag och tillägg från entiteter (t.ex. nätavgift och energiskatt i öre)
+  priceTotal(cfg,v) {
+    const extra = listOf(cfg.extra_entities).reduce((sum,item)=>{ const n = Number(this.row(item.entity)?.state); return sum + (Number.isFinite(n) ? n * (item.factor ?? 1) : 0); },0);
+    return v * (1 + Number(cfg.vat || 0)) + Number(cfg.markup || 0) + extra;
+  }
+
+  // läser vanliga format: raw_today/raw_tomorrow, today/tomorrow (lista med tal), prices_today, prices, data, forecast …
+  pricesFromEntity(cfg) {
+    const row = this.row(cfg.entity);
+    if (!row) return [];
+    const a = row.attrs, out = [];
+    const day0 = new Date(); day0.setHours(0,0,0,0);
+    const objs = list => list.forEach(p=>{
+      const t = Date.parse(p.start ?? p.startsAt ?? p.start_time ?? p.time ?? p.from ?? p.hour ?? p.datetime);
+      const v = Number(p.value ?? p.total ?? p.price ?? p.price_per_kwh ?? p.price_kwh);
+      if (Number.isFinite(t) && Number.isFinite(v)) out.push({t,v});
+    });
+    const nums = (list,offset) => { const step = 864e5 / list.length; list.forEach((v,i)=>{ if (v != null && Number.isFinite(Number(v))) out.push({t:day0.getTime() + offset * 864e5 + i * step,v:Number(v)}); }); };
+    for (const [key,offset] of [['today',0],['tomorrow',1]]) {
+      const raw = a[`raw_${key}`] || a[`prices_${key}`] || a[`${key}_prices`];
+      if (Array.isArray(raw)) objs(raw);
+      else if (Array.isArray(a[key])) typeof a[key][0] === 'object' ? objs(a[key]) : nums(a[key],offset);
+    }
+    for (const key of ['prices','data','forecast','price_list']) if (!out.length && Array.isArray(a[key])) objs(a[key]);
+    return out.map(p=>({t:p.t,v:this.priceTotal(cfg,p.v)}));
+  }
+
+  // Nord Pool (inbyggd integration): spotpris SEK/MWh exkl. moms per kvart, för idag och imorgon
+  async loadNordpool(cfg) {
+    const np = cfg.nordpool || {}, now = Date.now(), d = this.pcData;
+    const day = new Date().toDateString();
+    const wantTomorrow = new Date().getHours() >= 13;
+    if (d && d.day === day && (now - d.at < 15 * 60e3 || (d.tomorrow || !wantTomorrow) && now - d.at < 3 * 3600e3)) return;
+    if (this.pcLoading || !this._hass?.callWS || !np.config_entry) return;
+    this.pcLoading = true;
+    const iso = offset => { const x = new Date(); x.setDate(x.getDate() + offset); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+    const fetchDay = async offset => {
+      try {
+        const res = await this._hass.callWS({type:'call_service',domain:'nordpool',service:'get_prices_for_date',service_data:{config_entry:np.config_entry,date:iso(offset),areas:np.area,currency:np.currency || 'SEK'},return_response:true});
+        const list = res?.response?.[np.area] || Object.values(res?.response || {})[0] || [];
+        return list.map(p=>({t:Date.parse(p.start),v:Number(p.price) / 1000})).filter(p=>Number.isFinite(p.t) && Number.isFinite(p.v));
+      } catch { return []; }
+    };
+    try {
+      const [today,tomorrow] = await Promise.all([fetchDay(0),wantTomorrow ? fetchDay(1) : []]);
+      this.pcData = {day,at:Date.now(),spot:[...today,...tomorrow],tomorrow:tomorrow.length > 0};
+      this.queue();
+    } finally { this.pcLoading = false; }
+  }
+
+  pricePoints(cfg) {
+    if (cfg.entity) return this.pricesFromEntity(cfg);
+    void this.loadNordpool(cfg);
+    return (this.pcData?.spot || []).map(p=>({t:p.t,v:this.priceTotal(cfg,p.v)}));
+  }
+
+  priceChart(cfg) {
+    if (!cfg) return '';
+    const all = this.pricePoints(cfg).sort((a,b)=>a.t - b.t);
+    if (!all.length) return `<article class="tile price-tile"><span class="label">${icon('spark')}${escapeHTML(T('Cena prądu na dziś i jutro'))}</span><p class="empty">${escapeHTML(T(this.pcLoading ? 'Pobieram ceny…' : 'Brak cen'))}</p></article>`;
+    const view = this.priceView();
+    const day0 = new Date(); day0.setHours(0,0,0,0);
+    const d0 = day0.getTime(), d1 = new Date(day0).setDate(day0.getDate() + 1), d2 = new Date(day0).setDate(day0.getDate() + 2);
+    const hasTomorrow = all.some(p=>p.t >= d1 && p.t < d2);
+    const range = view.range === 'today' || (view.range === 'tomorrow' && hasTomorrow) ? view.range : hasTomorrow ? 'both' : 'today';
+    const from = range === 'tomorrow' ? d1 : d0, to = range === 'today' ? d1 : d2;
+    let pts = all.filter(p=>p.t >= from && p.t < to);
+    const native = pts.length > 1 ? Math.min(...pts.slice(1).map((p,i)=>p.t - pts[i].t).filter(x=>x > 0)) : 3600e3;
+    const res = view.res === '60' || native >= 3600e3 ? '60' : '15';
+    if (res === '60' && native < 3600e3) {
+      const hours = new Map();
+      pts.forEach(p=>{ const h = Math.floor(p.t / 3600e3) * 3600e3; const s = hours.get(h) || {sum:0,n:0}; s.sum += p.v; s.n++; hours.set(h,s); });
+      pts = [...hours].map(([t,s])=>({t,v:s.sum / s.n}));
+    }
+    const slot = res === '60' ? 3600e3 : Math.min(native,3600e3);
+    const ore = (cfg.unit || 'öre') === 'öre';
+    const fmt = v => ore ? `${Math.round(v * 100)} öre` : `${new Intl.NumberFormat(loc(),{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)} kr`;
+    const span = to - from, x = t => (t - from) / span * 100;
+    const vs = pts.map(p=>p.v), lo = Math.min(...vs), hi = Math.max(...vs), avg = vs.reduce((a,b)=>a + b,0) / vs.length;
+    // snygga steg på y-axeln (i öre eller kr)
+    const k = ore ? 100 : 1, raw = (hi - Math.min(lo,hi)) * k / 4 || 1;
+    const mag = 10 ** Math.floor(Math.log10(raw)), step = [1,2,2.5,5,10].map(m=>m * mag).find(s=>s >= raw) / k;
+    const yMin = lo >= 0 ? Math.max(0,Math.floor(lo / step) * step - step) : Math.floor(lo / step) * step, yMax = Math.ceil(hi / step) * step;
+    const y = v => 100 - (v - yMin) / (yMax - yMin || 1) * 100;
+    const now = Date.now();
+    const current = pts.find(p=>now >= p.t && now < p.t + slot);
+    const picked = pts.find(p=>p.t === view.pick) || current;
+    const tone = v => Math.round((v - lo) / (hi - lo || 1) * 100);
+    const w = slot / span * 100;
+    const bars = pts.map(p=>{
+      const top = y(p.v), base = y(Math.max(yMin,Math.min(0,yMax))), cls = p === picked ? ' class="on"' : p.t + slot <= now ? ' class="past"' : '';
+      return `<rect${cls} x="${(x(p.t) + w * .09).toFixed(3)}" y="${Math.min(top,base).toFixed(2)}" width="${(w * .82).toFixed(3)}" height="${Math.max(.6,Math.abs(base - top)).toFixed(2)}" style="--t:${tone(p.v)}%"><title>${escapeHTML(`${this.time(p.t)} · ${fmt(p.v)}`)}</title></rect>`;
+    }).join('');
+    const ticks = []; for (let v = yMin; v <= yMax + step / 2; v += step) ticks.push(v);
+    const grid = ticks.map(v=>`<line x1="0" x2="100" y1="${y(v).toFixed(2)}" y2="${y(v).toFixed(2)}"/>`).join('');
+    const yLabels = ticks.map(v=>`<span style="top:${y(v).toFixed(2)}%">${Math.round(v * k * 100) / 100}</span>`).join('');
+    const hourStep = range === 'both' ? 4 : 3, xLabels = [];
+    for (let t = from; t < to; t += hourStep * 3600e3) xLabels.push(`<span style="left:${x(t).toFixed(2)}%">${String(new Date(t).getHours()).padStart(2,'0')}</span>`);
+    const nowLine = now >= from && now < to ? `<i class="pc-now" style="left:${x(now).toFixed(2)}%"></i>` : '';
+    const days = range === 'both' ? `<b style="left:25%">${T('Dziś')}</b><b style="left:75%">${T('Jutro')}</b><i class="pc-mid" style="left:50%"></i>` : '';
+    const minP = pts.find(p=>p.v === lo), maxP = pts.find(p=>p.v === hi);
+    const seg = (key,options,value) => `<div class="pc-seg">${options.map(([v,label])=>`<button class="mini" data-act="price-view" data-key="${key}" data-mode="${v}" aria-pressed="${value === v}">${escapeHTML(T(label))}</button>`).join('')}</div>`;
+    const resSeg = native < 3600e3 ? seg('res',[['15','15 min'],['60','60 min']],res) : '';
+    const rangeSeg = hasTomorrow ? seg('range',[['today','Dziś'],['tomorrow','Jutro'],['both','2 dni']],range) : '';
+    const when = picked ? `${this.time(picked.t)}–${this.time(picked.t + slot)}${picked !== current ? ` · ${new Date(picked.t).getDate() !== new Date().getDate() ? T('jutro') : T('dziś')}` : ` · ${T('teraz')}`}` : '';
+    const rows = [['Średnio',fmt(avg)],['Najniżej',`${fmt(lo)} · ${this.time(minP.t)}`],['Najwyżej',`${fmt(hi)} · ${this.time(maxP.t)}`]];
+    return `<article class="tile price-tile"><div class="pc-head"><span class="label">${icon('spark')}${escapeHTML(T('Cena prądu na dziś i jutro'))}</span><div class="pc-ctl">${resSeg}${rangeSeg}</div></div>
+      <div class="pc-top"><div><span class="big-value">${escapeHTML(picked ? fmt(picked.v) : '—')}</span><small>${escapeHTML(when)}</small></div>
+      <div class="device-rows">${rows.map(([a,b])=>`<div><span>${escapeHTML(T(a))}</span><b>${escapeHTML(b)}</b></div>`).join('')}</div></div>
+      <div class="pc-plot"><div class="pc-y">${yLabels}</div><div class="pc-area"><div class="pc-days">${days}</div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="pc-grid">${grid}</g>${bars}</svg>${nowLine}
+      <button class="pc-hit" data-act="price-pick" data-from="${from}" data-to="${to}" aria-label="${escapeHTML(T('Wybierz czas'))}"></button></div>
+      <div></div><div class="pc-x">${xLabels.join('')}</div></div>
+      ${cfg.note !== false ? `<small class="pc-note">${escapeHTML(cfg.note || T('Z podatkami, marżą i opłatą sieciową'))}</small>` : ''}</article>`;
+  }
+
+  pickPrice(button,ev) {
+    const box = button.getBoundingClientRect(), from = Number(button.dataset.from), to = Number(button.dataset.to);
+    const t = from + (ev.clientX - box.left) / box.width * (to - from);
+    const cfg = (this.config?.energy_page || this.config?.energy || {}).price_chart;
+    const view = this.priceView(), res = view.res === '60' ? 3600e3 : null;
+    const pts = this.pricePoints(cfg || {}).sort((a,b)=>a.t - b.t);
+    const native = pts.length > 1 ? Math.min(...pts.slice(1).map((p,i)=>p.t - pts[i].t).filter(x=>x > 0)) : 3600e3;
+    const slot = res || native;
+    const start = Math.floor((t - from) / slot) * slot + from;
+    this.pcView = {...view,pick:view.pick === start ? null : start};
+    this.queue();
   }
 
   /* ---------- zakładka Ochrona ---------- */
@@ -2231,6 +2400,8 @@ class AuraDomu extends HTMLElement {
       this.queue();
     }
     if (act === 'ha-nav') this.haNav(button.dataset.to);
+    if (act === 'price-view') this.setPriceView(button.dataset.key,button.dataset.mode);
+    if (act === 'price-pick') this.pickPrice(button,ev);
     if (act === 'heat-mode') void this.heatMode(button.dataset.mode);
     if (act === 'gen-toggle') { this.showGen = !this.showGen; this.queue(); }
     if (act === 'gen-copy') void this.copyText(this.genYaml);
@@ -2385,7 +2556,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

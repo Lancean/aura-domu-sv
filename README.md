@@ -155,6 +155,7 @@ rooms:
 | `rooms` | Room list (below). Without it: rooms from HA areas. |
 | `climate` | Extra thermostats on the Climate tab: `[{entity, name}]`. |
 | `heating_page`, `energy_page`, `security_page` | Heating, Energy, Security tabs — see [`examples/tabs.yaml`](examples/tabs.yaml). |
+| `energy_page.price_chart` | Electricity price bar chart for today + tomorrow (15/60 min) under *Mätare*: `{entity}` with price lists in its attributes, or `{nordpool: {config_entry, area}, vat, markup, extra_entities}` — see [`examples/tabs.yaml`](examples/tabs.yaml). |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule is detected automatically. **No integration?** Use `schedule`: a list of bins with `color`, `type`, `start` (first collection) and `every` (days) or `weeks`, or one-off `dates` — see [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Override F1 Sensor entities, e.g. `{led: automation.f1_flags}`. |
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `weather`, `energy`, `security`, `bins`, `f1`. |
