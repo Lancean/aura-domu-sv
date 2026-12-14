@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.3-sv.8 — jordglob
+
+- Ny konfiguration `orb`: `globe` byter den lila orben på startsidan mot en roterande jordglob i palettens färger (blått hav och ljusa kontinenter i ljust läge, mörkblått hav och orange kontinenter i mörkt läge). `classic` ger tillbaka orben. `globe` är standard med `palette: homekit`. Klick på jordgloben gör samma sak som på orben.
+
 ## 0.12.3-sv.7 — termostatbåge till satt temperatur
 
 - Ny konfiguration `dial_fill`: `target` fyller termostatbågen upp till satt temperatur, `current` (som förut) till aktuell. `target` är standard med `palette: homekit`. Avstängd termostat har tom båge i `target`-läget.

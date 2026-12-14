@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.7 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.8 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -75,6 +75,24 @@ button svg{flex:none}
 .fill-dim.dragging .dim-fill{transition:none}
 .fill-dim .entity-main{cursor:inherit}
 .dim.dim-sr{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+
+/* jordglob i stället för orben (orb: globe, standard med palette homekit) */
+.globe{display:none}
+.aura[data-orb=globe] .orb{background:none!important;box-shadow:0 22px 34px -20px color-mix(in srgb,#0a4fa8 55%,transparent)}
+.aura[data-orb=globe] .orb::before,.aura[data-orb=globe] .orb::after{display:none}
+.aura[data-orb=globe] .globe{display:block;width:100%;height:100%;border-radius:50%}
+.globe .sea0{stop-color:#a9dcff}.globe .sea1{stop-color:#4aa3f0}.globe .sea2{stop-color:#1d5fbf}
+.globe-land{fill:#fff6e6;animation:globe-spin 70s linear infinite}
+.globe-land path{stroke:#ffb340;stroke-width:.5;stroke-opacity:.55}
+.globe-grid{stroke:#fff;stroke-opacity:.22;stroke-width:.4}
+.aura[data-theme=dark] .globe .sea0{stop-color:#2f6fbf}.aura[data-theme=dark] .globe .sea1{stop-color:#123d7a}.aura[data-theme=dark] .globe .sea2{stop-color:#06152e}
+.aura[data-theme=dark] .globe-land{fill:#ffb340;fill-opacity:.88}
+.aura[data-theme=dark] .globe-land path{stroke:#ffd08a;stroke-opacity:.4}
+.aura[data-theme=dark] .globe-grid{stroke-opacity:.14}
+.aura[data-orb=globe] .orbit-halo{background:radial-gradient(ellipse,color-mix(in srgb,#4aa3f0 26%,transparent) 0,transparent 64%)}
+.aura[data-orb=globe][data-theme=dark] .orbit-halo{background:radial-gradient(ellipse,color-mix(in srgb,#ff9f0a 18%,transparent) 0,transparent 64%)}
+@keyframes globe-spin{to{transform:translateX(-200px)}}
+@media(prefers-reduced-motion:reduce){.globe-land{animation:none}}
 
 /* ---------- góra ---------- */
 .top{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
@@ -987,7 +1005,7 @@ class AuraDomu extends HTMLElement {
           <ellipse cx="180" cy="180" rx="158" ry="75" transform="rotate(-32 180 180)" opacity=".66"/><ellipse cx="180" cy="180" rx="157" ry="86" transform="rotate(33 180 180)" opacity=".32"/>
           <g class="ring-calibration"><circle cx="180" cy="180" r="165" stroke-dasharray="1 10" opacity=".78"/><path d="M180 13v16m0 302v17M13 180h16m302 0h17M62 62l13 13m210 210 13 13M298 62l-13 13M75 285l-13 13" opacity=".55"/></g>
           <path class="trace" pathLength="1" d="M180 61a119 119 0 1 1-119 119"/><circle cx="180" cy="61" r="3.5" class="point"/><circle cx="180" cy="319" r="2.1" class="point secondary"/><g id="room-signals"></g>
-        </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span></div>
+        </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"><svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="globe-sea" cx=".36" cy=".3" r=".8"><stop offset="0" class="sea0"/><stop offset=".55" class="sea1"/><stop offset="1" class="sea2"/></radialGradient><radialGradient id="globe-shade" cx=".34" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><clipPath id="globe-clip"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#globe-clip)"><circle cx="50" cy="50" r="50" fill="url(#globe-sea)"/><g class="globe-land"><path d="M20 18C30 12 52 12 62 20C58 26 54 30 50 36C46 40 42 44 40 48C36 44 30 38 26 34C22 30 16 24 20 18ZM44 52C50 50 56 54 56 60C55 68 50 76 46 84C44 78 42 70 42 62C41 58 42 54 44 52ZM66 10C72 8 78 10 76 16C72 18 68 16 66 10ZM96 22C102 18 110 18 114 22C112 26 106 28 100 30C97 28 95 25 96 22ZM96 36C104 32 116 34 120 40C122 48 118 56 114 64C110 72 106 74 104 70C102 62 98 54 94 46C92 42 93 38 96 36ZM114 18C130 12 156 12 172 18C178 22 176 28 168 32C162 36 156 40 150 44C146 40 140 40 134 42C128 40 122 34 118 30C114 26 112 22 114 18ZM136 42C140 42 142 46 140 52C138 50 135 46 136 42ZM160 62C168 58 178 60 180 66C178 72 170 74 164 72C160 70 158 66 160 62ZM0 94C40 90 80 92 120 90C160 92 190 90 200 94L200 100L0 100Z"/><path transform="translate(200 0)" d="M20 18C30 12 52 12 62 20C58 26 54 30 50 36C46 40 42 44 40 48C36 44 30 38 26 34C22 30 16 24 20 18ZM44 52C50 50 56 54 56 60C55 68 50 76 46 84C44 78 42 70 42 62C41 58 42 54 44 52ZM66 10C72 8 78 10 76 16C72 18 68 16 66 10ZM96 22C102 18 110 18 114 22C112 26 106 28 100 30C97 28 95 25 96 22ZM96 36C104 32 116 34 120 40C122 48 118 56 114 64C110 72 106 74 104 70C102 62 98 54 94 46C92 42 93 38 96 36ZM114 18C130 12 156 12 172 18C178 22 176 28 168 32C162 36 156 40 150 44C146 40 140 40 134 42C128 40 122 34 118 30C114 26 112 22 114 18ZM136 42C140 42 142 46 140 52C138 50 135 46 136 42ZM160 62C168 58 178 60 180 66C178 72 170 74 164 72C160 70 158 66 160 62ZM0 94C40 90 80 92 120 90C160 92 190 90 200 94L200 100L0 100Z"/></g><g class="globe-grid" fill="none"><ellipse cx="50" cy="50" rx="18" ry="50"/><ellipse cx="50" cy="50" rx="38" ry="50"/><path d="M50 0v100M0 50h100M7 25h86M7 75h86"/></g><circle cx="50" cy="50" r="50" fill="url(#globe-shade)"/></g></svg></button><span class="orb-caption"></span></div>
         <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2></div><div class="overview"></div></section>
@@ -1572,6 +1590,8 @@ class AuraDomu extends HTMLElement {
     this.theme = this.themeMode === 'auto' ? (this.darkQuery.matches ? 'dark' : 'light') : this.themeMode;
     this.root.dataset.theme = this.theme;
     if (this.config?.palette) this.root.dataset.palette = this.config.palette; else delete this.root.dataset.palette;
+    // `orb: globe|classic` — jordglob är standard med palette homekit
+    if ((this.config?.orb || (this.config?.palette === 'homekit' ? 'globe' : 'classic')) === 'globe') this.root.dataset.orb = 'globe'; else delete this.root.dataset.orb;
     this.$('#brand').textContent = this.config?.title || 'Aura domu';
     const online = Boolean(this._hass && this._hass.connected !== false);
     this.$('#connection').toggleAttribute('data-offline',!online);
@@ -2643,7 +2663,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.7 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.8 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
