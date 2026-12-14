@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.3-sv.5 — HomeKit-palett
+
+- Ny konfiguration `palette: homekit`: färger i stil med Apples Hem-app (systemgrå bakgrund med varm/blå ton, vita platta kort, orange accent, gula tända lampor, SF-typsnitt där det finns). Fungerar i både ljust och mörkt läge (svart bakgrund, mörkgrå kort). Utan `palette` ser kortet ut som förut.
+- Ny konfiguration `storage_id`: tema, flikval och prisdiagramval sparas per dashboard i stället för delat, så att två dashboards med Aura-kortet inte påverkar varandra.
+
 ## 0.12.3-sv.4 — elpris som stapeldiagram
 
 - Energi → Mätare: nytt kort "Elpris idag och imorgon" med en stapel per kvart (eller timme), färgad från grönt (billigt) till orange (dyrt). Passerade kvartar tonas ned och den aktuella markeras. Välj 15 min / 60 min och Idag / Imorgon / 2 dagar; tryck i diagrammet för att se priset för en viss tid. Visar snittpris, lägsta och högsta med tid. Valen sparas per enhet.
