@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.3-sv.6 — ljusstyrka i HomeKit-stil
+
+- Ny konfiguration `light_slider`: `fill` gör hela lampkortet till reglage. Kortet fylls gult efter ljusstyrkan och man drar i sidled direkt på kortet (relativt, som i Apples Hem-app). Tryck öppnar detaljer som förut, strömknappen fungerar som förut och lodrät rörelse scrollar sidan. Tangentbord och skärmläsare använder ett dolt vanligt reglage.
+- `fill` är standard när `palette: homekit` är satt. `light_slider: range` ger tillbaka den gamla slidern.
+
 ## 0.12.3-sv.5 — HomeKit-palett
 
 - Ny konfiguration `palette: homekit`: färger i stil med Apples Hem-app (systemgrå bakgrund med varm/blå ton, vita platta kort, orange accent, gula tända lampor, SF-typsnitt där det finns). Fungerar i både ljust och mörkt läge (svart bakgrund, mörkgrå kort). Utan `palette` ser kortet ut som förut.
