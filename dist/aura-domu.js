@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.8 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.9 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -93,6 +93,40 @@ button svg{flex:none}
 .aura[data-orb=globe][data-theme=dark] .orbit-halo{background:radial-gradient(ellipse,color-mix(in srgb,#ff9f0a 18%,transparent) 0,transparent 64%)}
 @keyframes globe-spin{to{transform:translateX(-200px)}}
 @media(prefers-reduced-motion:reduce){.globe-land{animation:none}}
+
+/* ---------- Musik ---------- */
+.mu-hero{display:grid!important;grid-template-columns:minmax(140px,240px) 1fr;gap:26px;align-items:center;padding:22px;margin-bottom:22px}
+.mu-art{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 30%,var(--low)),var(--low));display:grid;place-items:center;box-shadow:var(--raised-sm)}
+.mu-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.mu-art-ph svg{width:46px;height:46px;color:var(--accent);opacity:.7}
+.mu-copy{min-width:0;display:flex;flex-direction:column;gap:8px}
+.mu-title{font-size:clamp(20px,2.6vw,30px);font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-sub{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-controls{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+.mu-controls .round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.mu-controls .round svg{width:18px;height:18px}
+.mu-controls .mu-big{width:58px;height:58px;background:var(--accent);color:#fff;border-color:transparent}
+.mu-controls .mu-big svg{width:22px;height:22px;fill:currentColor}
+.mu-controls .round:not(.mu-big) svg{fill:currentColor}
+.mu-vol{min-height:52px;max-width:420px}
+.mu-vol .entity-main{min-height:50px}
+.mu-chips{display:flex;flex-wrap:wrap;gap:10px}
+.mu-chips .preset svg{width:15px;height:15px}
+.mu-player[data-sel=true]{box-shadow:var(--raised-sm),inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)}
+.mu-thumb{overflow:hidden;position:relative}
+.mu-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mu-player .toggle svg{fill:currentColor}
+.mu-player[data-on=false] .dim-fill,.mu-vol[data-paused=true] .dim-fill{background:color-mix(in srgb,var(--muted) 16%,var(--high));border-right-color:color-mix(in srgb,var(--muted) 40%,transparent)}
+.mu-player[data-on=false] .entity-icon{background:var(--convex);color:var(--muted)}
+.mu-player[data-off=true]{opacity:.5}
+.mu-favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.mu-fav{display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink);font:inherit}
+.mu-fav-art{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 24%,var(--low)),var(--low));box-shadow:var(--raised-sm)}
+.mu-fav-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.mu-fav-art svg{width:30px;height:30px;color:var(--accent);opacity:.6}
+.mu-fav-name{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-fav:active .mu-fav-art{transform:scale(.97)}
+@media(max-width:700px){.mu-hero{grid-template-columns:1fr}.mu-art{max-width:260px}}
 
 /* ---------- góra ---------- */
 .top{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
@@ -595,6 +629,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', play:'M7 4.5 19 12 7 19.5z', pause:'M7 5h3.5v14H7z M13.5 5H17v14h-3.5z', prev:'M6 5v14 M19 5.5 9 12l10 6.5z', next:'M18 5v14 M5 5.5 15 12 5 18.5z', link:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1 M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', speaker:'M6 3h12v18H6z M12 15.5a3 3 0 1 0 0-.01 M12 7.5v.01',
   home:'M3 11 12 3l9 8v9H3z M9 20v-6h6v6', rooms:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   light:'M8 16c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7 M8 17h8 M9 21h6', thermo:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z M12 10v7',
   bolt:'m13 2-9 12h7l-1 8 10-12h-8z', shield:'M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M9 12l2 2 4-4',
@@ -639,6 +674,7 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie), angielski (słownik EN) albo svenska (słownik SV); klucz = polski tekst ---------- */
 let LANG = 'pl';
 const EN = {
+  'Muzyka':'Music','Teraz gra':'Now playing','Nic nie gra':'Nothing playing','Głośniki':'Speakers','Grupuj z':'Group with','Ulubione':'Favourites','Głośność':'Volume','Gra w: {name}':'Playing on {name}','Wybrany: {name}':'Selected: {name}','Brak ulubionych w Music Assistant':'No favourites in Music Assistant','Nie udało się odtworzyć.':'Could not play.','Nie udało się zgrupować.':'Could not group.','Poprzedni':'Previous','Następny':'Next','{n} głośników gra':'{n} speakers playing','Żaden głośnik nie gra':'No speakers playing','w grupie':'grouped','Ładowanie ulubionych…':'Loading favourites…',
   // menu i ekran główny
   'Widoki dashboardu':'Dashboard views','Dom':'Home','Pokoje':'Rooms','Klimat':'Climate','Ogrzewanie':'Heating','Pogoda':'Weather','Energia':'Energy','Ochrona':'Security','Kosze':'Bins','Ustawienia':'Settings','Formuła 1':'Formula 1',
   'Status domu':'Home status','Aktualny czas':'Current time','Pokaż zdarzenie lub stan domu':'Show event or home status','Pobór prądu':'Power draw','Zamknij podgląd':'Close preview','Zamknij podgląd zdarzenia':'Close event preview',
@@ -716,6 +752,7 @@ const EN = {
 };
 /* ---------- svenska (ordlista SV, nyckel = polsk text; saknas en nyckel används engelska) ---------- */
 const SV = {
+  'Muzyka':'Musik','Teraz gra':'Spelas nu','Nic nie gra':'Inget spelas','Głośniki':'Högtalare','Grupuj z':'Gruppera med','Ulubione':'Favoriter','Głośność':'Volym','Gra w: {name}':'Spelar i {name}','Wybrany: {name}':'Vald: {name}','Brak ulubionych w Music Assistant':'Inga favoriter i Music Assistant','Nie udało się odtworzyć.':'Kunde inte spela upp.','Nie udało się zgrupować.':'Kunde inte gruppera.','Poprzedni':'Föregående','Następny':'Nästa','{n} głośników gra':'{n} högtalare spelar','Żaden głośnik nie gra':'Inga högtalare spelar','w grupie':'i grupp','Ładowanie ulubionych…':'Hämtar favoriter…',
   // meny och startsida
   'Widoki dashboardu':'Dashboardvyer','Dom':'Hem','Pokoje':'Rum','Klimat':'Klimat','Ogrzewanie':'Värme','Pogoda':'Väder','Energia':'Energi','Ochrona':'Säkerhet','Kosze':'Sopor','Ustawienia':'Inställningar',
   'Status domu':'Hemmets status','Aktualny czas':'Aktuell tid','Pokaż zdarzenie lub stan domu':'Visa händelse eller hemmets status','Pobór prądu':'Elförbrukning','Zamknij podgląd':'Stäng förhandsvisning','Zamknij podgląd zdarzenia':'Stäng händelsevisning',
@@ -834,8 +871,8 @@ function presetIcon(name) {
 }
 
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
-const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', weather:'pogoda', energy:'energia', security:'ochrona', bins:'kosze', settings:'ustawienia'};
-const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',weather:'Pogoda',energy:'Energia',security:'Ochrona',bins:'Kosze'};
+const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', weather:'pogoda', energy:'energia', music:'muzyka', security:'ochrona', bins:'kosze', settings:'ustawienia'};
+const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',weather:'Pogoda',energy:'Energia',music:'Muzyka',security:'Ochrona',bins:'Kosze'};
 const plN = (n,a,b,c) => LANG !== 'pl' ? `${n} ${T(n === 1 ? a : c)}` : `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c}`;
 /* kosze: kolory z nazw wydarzeń kalendarza (Waste Collection Schedule), tak jak w Home Pulse */
 const BIN_KIND = [[/black|czarn/i,'czarny','#26272b'],[/brown|brąz|braz/i,'brązowy','#9a5a28'],[/green|zielon/i,'zielony','#2f8a45'],[/blue|niebiesk/i,'niebieski','#2f6fd0'],[/yellow|żółt|zolt/i,'żółty','#e0b21b'],[/gr[ae]y|szar/i,'szary','#8a8a8a'],[/purple|fiolet/i,'fioletowy','#7a4fb0'],[/red|czerwon/i,'czerwony','#c0392b']];
@@ -996,7 +1033,7 @@ class AuraDomu extends HTMLElement {
   mount() {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Aura domu</span></div>
-        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="energy">${T('Energia')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="settings">${T('Ustawienia')}</button></nav>
+        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="energy">${T('Energia')}</button><button data-go="music" hidden>${T('Muzyka')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="settings">${T('Ustawienia')}</button></nav>
         <div class="top-right"><span class="connection" id="connection"></span><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
@@ -1017,6 +1054,7 @@ class AuraDomu extends HTMLElement {
       <section id="climate" class="inner" hidden><h1 class="page-title">${T('Klimat')}</h1><p class="intro" id="climate-intro"></p><div id="climate-body"></div></section>
       <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
+      <section id="music" class="inner" hidden><h1 class="page-title">${T('Muzyka')}</h1><p class="intro" id="music-intro"></p><div id="music-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
@@ -1558,6 +1596,7 @@ class AuraDomu extends HTMLElement {
       case 'bins': return Boolean(this.binSource());
       case 'security': return Boolean(this.securityConfig());
       case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity);
+      case 'music': return Boolean(this.config?.music_page);
       default: return true;
     }
   }
@@ -1600,7 +1639,7 @@ class AuraDomu extends HTMLElement {
     this.$('.theme').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
     const tab = page === 'room' ? 'rooms' : page;
     this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
-    for (const section of ['home','rooms','room','climate','heating','weather','energy','security','bins','settings']) this.$(`#${section}`).hidden = section !== page;
+    for (const section of ['home','rooms','room','climate','heating','weather','energy','music','security','bins','settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) this.$(`.nav [data-go=${key}]`).hidden = !this.tabVisible(key);
     const named = rooms.filter(room=>room.id !== '__unassigned');
     if (page === 'home') {
@@ -1626,6 +1665,7 @@ class AuraDomu extends HTMLElement {
     if (page === 'heating') { if (this.heatCfg()) this.renderHeating(); else this.navigate('climate'); }
     if (page === 'climate') this.renderClimate(named);
     if (page === 'energy') this.renderEnergy(rows);
+    if (page === 'music') this.renderMusic();
     if (page === 'security') this.renderSecurity();
     if (page === 'weather') this.renderWeather();
     if (page === 'bins') this.renderBins();
@@ -2006,6 +2046,81 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Ochrona ---------- */
+  // ---------- Musik (music_page): Music Assistant-spelare, nu spelas, volym, gruppering, favoriter ----------
+  musicPlayers() {
+    const cfg = this.config?.music_page || {}, states = this._hass?.states || {};
+    const list = Array.isArray(cfg.players) && cfg.players.length
+      ? cfg.players.map(item=>typeof item === 'string' ? {entity:item} : item)
+      : Object.keys(states).filter(id=>id.startsWith('media_player.') && states[id].attributes?.mass_player_type === 'player').sort().map(entity=>({entity}));
+    return list.map(item=>({...item,row:this.row(item.entity)})).filter(item=>item.row);
+  }
+  musicArt(row) {
+    const pic = row?.attrs?.entity_picture_local || row?.attrs?.entity_picture;
+    return pic ? escapeHTML(String(pic)) : '';
+  }
+  musicVol(row) { return Math.round(Number(row?.attrs?.volume_level || 0) * 100); }
+  renderMusic() {
+    const players = this.musicPlayers();
+    const name = item => item.name || item.row.name;
+    const playing = players.filter(item=>item.row.state === 'playing');
+    this.$('#music-intro').textContent = playing.length ? T('{n} głośników gra',{n:playing.length}) : T('Żaden głośnik nie gra');
+    const sel = players.find(item=>item.entity === this.ui.musicPlayer) || playing[0] || players.find(item=>item.row.attrs.media_title) || players[0];
+    if (!sel) { this.setHTML('#music-body',`<p class="note-line">${T('Nic nie gra')}</p>`); return; }
+    const r = sel.row, a = r.attrs, id = escapeHTML(sel.entity), on = r.state === 'playing', art = this.musicArt(r), vol = this.musicVol(r);
+    const avail = available(r);
+    const btn = (cmd,glyph,label,big = false) => `<button class="round${big ? ' mu-big' : ''}" data-act="mu-cmd" data-cmd="${cmd}" data-id="${id}" aria-label="${T(label)}" ${avail ? '' : 'disabled'}>${icon(glyph)}</button>`;
+    const members = Array.isArray(a.group_members) ? a.group_members : [];
+    const hero = `<article class="tile mu-hero" data-on="${on}">
+      <div class="mu-art">${art ? `<img src="${art}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="mu-art-ph">${icon('music')}</span></div>
+      <div class="mu-copy"><span class="label">${icon('speaker')}${escapeHTML(T('Gra w: {name}',{name:name(sel)}))}</span>
+        <h2 class="mu-title">${escapeHTML(a.media_title || T('Nic nie gra'))}</h2><p class="mu-sub">${escapeHTML([a.media_artist,a.media_album_name].filter(Boolean).join(' · ') || stl(r.state))}</p>
+        <div class="mu-controls">${btn('media_previous_track','prev','Poprzedni')}${btn('media_play_pause',on ? 'pause' : 'play','Odtwórz / pauza',true)}${btn('media_next_track','next','Następny')}</div>
+        <div class="entity fill-dim mu-vol" data-kind="vol" data-id="${id}" data-on="true" data-paused="${!on}" style="--b:${vol}%"><span class="dim-fill" aria-hidden="true"></span><span class="entity-main"><span class="entity-icon">${icon('speaker')}</span><span class="entity-text"><span class="entity-name">${T('Głośność')}</span><span class="entity-state">${vol}%</span></span></span></div>
+      </div></article>`;
+    const others = players.filter(item=>item !== sel && available(item.row));
+    const group = others.length ? this.block('Grupuj z','link',`<div class="mu-chips">${others.map(item=>`<button class="preset" data-act="mu-group" data-id="${id}" data-member="${escapeHTML(item.entity)}" aria-pressed="${members.includes(item.entity)}">${icon('speaker')}${escapeHTML(name(item))}</button>`).join('')}</div>`) : '';
+    const tiles = players.map(item=>{
+      const row = item.row, pid = escapeHTML(item.entity), v = this.musicVol(row), ok = available(row), pl = row.state === 'playing', pic = this.musicArt(row);
+      const grouped = (row.attrs.group_members || []).length > 1;
+      const sub = row.attrs.media_title && ['playing','paused'].includes(row.state) ? [row.attrs.media_title,row.attrs.media_artist].filter(Boolean).join(' — ') : stl(row.state);
+      return `<article class="entity${ok ? ' fill-dim' : ''} mu-player" data-kind="vol" data-id="${pid}" data-on="${pl}" data-sel="${item === sel}" data-off="${!ok}" style="--b:${v}%">${ok ? '<span class="dim-fill" aria-hidden="true"></span>' : ''}<button class="entity-main" data-act="mu-pick" data-id="${pid}">
+        <span class="entity-icon mu-thumb">${pic ? `<img src="${pic}" alt="" loading="lazy" onerror="this.remove()">` : icon('speaker')}</span><span class="entity-text"><span class="entity-name">${escapeHTML(name(item))}${grouped ? ` · ${T('w grupie')}` : ''}</span><span class="entity-state">${escapeHTML(sub)}${ok ? ` · ${v}%` : ''}</span></span></button>
+        ${ok ? `<button class="toggle" data-act="mu-cmd" data-cmd="media_play_pause" data-id="${pid}" aria-pressed="${pl}" aria-label="${T('Odtwórz / pauza')}">${icon(pl ? 'pause' : 'play')}</button>` : ''}</article>`;
+    }).join('');
+    const favs = this.musicFavorites();
+    const favBody = favs === null ? `<p class="note-line">${T('Ładowanie ulubionych…')}</p>` : favs.length
+      ? `<div class="mu-favs">${favs.map(f=>`<button class="mu-fav" data-act="mu-play" data-id="${id}" data-uri="${escapeHTML(f.uri)}" data-type="${escapeHTML(f.media_type || '')}"><span class="mu-fav-art">${f.image ? `<img src="${escapeHTML(f.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${icon('music')}</span><span class="mu-fav-name">${escapeHTML(f.name)}</span></button>`).join('')}</div>`
+      : `<p class="note-line">${T('Brak ulubionych w Music Assistant')}</p>`;
+    this.setHTML('#music-body',`${hero}${group}${this.block('Głośniki','speaker',`<div class="entity-grid">${tiles}</div>`)}${this.block('Ulubione','spark',favBody)}`);
+  }
+  // favoriter: lista i konfigurationen, annars hämtas favoritspellistor/radio ur Music Assistant (cache 10 min)
+  musicFavorites() {
+    const cfg = this.config?.music_page || {};
+    if (Array.isArray(cfg.favorites)) return cfg.favorites.map(f=>typeof f === 'string' ? {uri:f,name:f} : {uri:f.media_id || f.uri,name:f.name || f.media_id,media_type:f.media_type,image:f.image}).filter(f=>f.uri);
+    if (this.muFav && Date.now() - this.muFav.at < 600000) return this.muFav.items;
+    if (!this.muFavLoading && this._hass?.connection) { this.muFavLoading = true; void this.loadMusicFavorites(cfg).finally(()=>{ this.muFavLoading = false; this.queue(); }); }
+    return this.muFav?.items ?? null;
+  }
+  async loadMusicFavorites(cfg) {
+    const items = [];
+    try {
+      let entry = cfg.config_entry;
+      if (!entry) entry = (await this._hass.callWS({type:'config_entries/get',domain:'music_assistant'}))?.[0]?.entry_id;
+      if (entry) for (const media_type of cfg.favorite_types || ['playlist','radio','album']) {
+        const res = await this._hass.connection.sendMessagePromise({type:'call_service',domain:'music_assistant',service:'get_library',service_data:{config_entry_id:entry,media_type,favorite:true,limit:cfg.limit || 12},return_response:true});
+        for (const it of res?.response?.items || []) items.push({uri:it.uri,name:it.name,media_type:it.media_type || media_type,image:it.image || ''});
+      }
+    } catch (err) { console.warn('aura-domu: Music Assistant favorites',err); }
+    this.muFav = {at:Date.now(),items:items.slice(0,cfg.max_favorites || 24)};
+  }
+  async musicGroup(leader,member) {
+    const row = this.row(leader);
+    if (!row || !member) return;
+    const inGroup = (row.attrs.group_members || []).includes(member);
+    if (inGroup) await this.call(`${member}:group`,'media_player','unjoin',{entity_id:member},'Nie udało się zgrupować.');
+    else await this.call(`${member}:group`,'media_player','join',{entity_id:leader,group_members:[member]},'Nie udało się zgrupować.');
+  }
+
   renderSecurity() {
     const cfg = this.securityConfig() || {};
     const groupOf = key => listOf(cfg[key]).map(item=>({item,row:this.row(item.entity)}));
@@ -2484,6 +2599,10 @@ class AuraDomu extends HTMLElement {
     if (act === 'power' && this.snapshot.power) this.showEvent({text:T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
     if (act === 'close-event') this.showEvent(null);
     if (act === 'details') this.details(id);
+    if (act === 'mu-pick') { this.ui.musicPlayer = id; this.queue(); }
+    if (act === 'mu-cmd') void this.call(`${id}:${button.dataset.cmd}`,'media_player',button.dataset.cmd,{entity_id:id},'Odtwarzacz nie przyjął polecenia.');
+    if (act === 'mu-group') void this.musicGroup(id,button.dataset.member);
+    if (act === 'mu-play') void this.call(`${id}:play`,'music_assistant','play_media',{entity_id:id,media_id:button.dataset.uri,...(button.dataset.type ? {media_type:button.dataset.type} : {})},'Nie udało się odtworzyć.');
     if (act === 'toggle') void this.toggle(id);
     if (act === 'room') void this.toggleRoom(id,ev);
     if (act === 'all-off') void this.allOff();
@@ -2549,7 +2668,7 @@ class AuraDomu extends HTMLElement {
       d.moved = true; d.el.classList.add('dragging');
       try { d.el.setPointerCapture(ev.pointerId); } catch {}
     }
-    d.b = Math.max(1,Math.min(100,Math.round(d.b0 + dx / d.w * 100)));
+    d.b = Math.max(d.el.dataset.kind === 'vol' ? 0 : 1,Math.min(100,Math.round(d.b0 + dx / d.w * 100)));
     d.el.style.setProperty('--b',`${d.b}%`);
     const st = d.el.querySelector('.entity-state');
     if (st) st.textContent = st.textContent.replace(/\d+\s?%/,`${d.b}%`);
@@ -2562,7 +2681,9 @@ class AuraDomu extends HTMLElement {
     if (!d.moved) return;
     this.fillSuppress = true;
     setTimeout(() => { this.fillSuppress = false; },350);
-    if (!cancel && d.b !== d.b0) void this.dim(d.id,d.b); else this.queue();
+    if (cancel || d.b === d.b0) this.queue();
+    else if (d.el.dataset.kind === 'vol') void this.call(`${d.id}:vol`,'media_player','volume_set',{entity_id:d.id,volume_level:d.b / 100},'Odtwarzacz nie przyjął polecenia.');
+    else void this.dim(d.id,d.b);
   }
 
   async dim(id,pct) {
@@ -2663,7 +2784,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.8 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.9 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

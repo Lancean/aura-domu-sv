@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.3-sv.9 — musikflik
+
+- Ny flik **Musik** när `music_page` finns i konfigurationen. Styr Music Assistant-spelarna: "Spelas nu" med omslag, titel, artist, föregående/spela/nästa och volym (dra i sidled), gruppering med andra högtalare (media_player.join/unjoin), alla högtalare med egen volym och spela/paus, samt favoriter (spellistor, radio och album markerade som favorit i Music Assistant) som spelas på vald högtalare.
+- `music_page.players` (valfri lista) väljer högtalare, annars visas alla Music Assistant-spelare. `music_page.favorites` (valfri) ger en egen favoritlista, annars hämtas favoriterna med `music_assistant.get_library`. `favorite_types`, `limit`, `max_favorites` och `config_entry` är valfria.
+- Utan `music_page` syns ingen musikflik, så andra dashboards påverkas inte.
+
 ## 0.12.3-sv.8 — jordglob
 
 - Ny konfiguration `orb`: `globe` byter den lila orben på startsidan mot en roterande jordglob i palettens färger (blått hav och ljusa kontinenter i ljust läge, mörkblått hav och orange kontinenter i mörkt läge). `classic` ger tillbaka orben. `globe` är standard med `palette: homekit`. Klick på jordgloben gör samma sak som på orben.
