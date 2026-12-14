@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.6 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.7 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -1461,12 +1461,17 @@ class AuraDomu extends HTMLElement {
     const off = row.state === 'off' || target == null;
     const action = stateLabels[a.hvac_action] ? stl(a.hvac_action) : stl(row.state);
     const id = escapeHTML(row.id);
+    // unikt gradient-id per termostat: ett delat id pekar på första förekomsten, som kan ligga i en dold flik och då ritas inte bågen alls
+    const gid = `dial-heat-${row.id.replace(/[^a-z0-9_]/gi,'-')}`;
+    // `dial_fill: target` fyller bågen upp till satt temperatur (standard med palette homekit), `current` till aktuell temperatur
+    const toTarget = (this.config?.dial_fill || (this.config?.palette === 'homekit' ? 'target' : 'current')) === 'target';
+    const fillTo = toTarget ? (off ? null : Number(target)) : current;
     return `<div class="climate-row">
       <button class="round" data-act="temp" data-step="-1" data-id="${id}" aria-label="${T('Obniż temperaturę')}" ${off ? 'disabled' : ''}>−</button>
       <div class="dial"><svg viewBox="0 0 118 100" fill="none" stroke-linecap="round" aria-hidden="true">
-        <defs><linearGradient id="dial-heat" x1="0" x2="1"><stop offset="0" stop-color="#7aa7e0"/><stop offset=".55" stop-color="#e9a56b"/><stop offset="1" stop-color="#e9643f"/></linearGradient></defs>
+        <defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="#7aa7e0"/><stop offset=".55" stop-color="#e9a56b"/><stop offset="1" stop-color="#e9643f"/></linearGradient></defs>
         <circle cx="59" cy="59" r="48" class="trk" stroke-width="8" stroke-dasharray="${len.toFixed(1)} 999" transform="rotate(135 59 59)"/>
-        <circle cx="59" cy="59" r="48" class="val" stroke="url(#dial-heat)" stroke-width="8" stroke-dasharray="${len.toFixed(1)} 999" stroke-dashoffset="${(len * (1 - f(current))).toFixed(1)}" transform="rotate(135 59 59)"/>
+        <circle cx="59" cy="59" r="48" class="val" stroke="url(#${gid})" stroke-width="8" stroke-dasharray="${len.toFixed(1)} 999" stroke-dashoffset="${(len * (1 - (Number.isFinite(fillTo) ? f(fillTo) : 0))).toFixed(1)}" transform="rotate(135 59 59)"/>
         ${off ? '' : `<circle cx="107" cy="59" r="6" class="knob" style="transform:rotate(${(135 + f(target) * 270).toFixed(1)}deg)"/>`}
       </svg><div class="mid"><b>${format(current,'°')}</b><span>${off ? T('wyłączone') : `${T('cel')} ${format(target,'°')}`}</span></div></div>
       <button class="round" data-act="temp" data-step="1" data-id="${id}" aria-label="${T('Podwyższ temperaturę')}" ${off ? 'disabled' : ''}>+</button>
@@ -2638,7 +2643,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.6 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.7 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.3-sv.7 — termostatbåge till satt temperatur
+
+- Ny konfiguration `dial_fill`: `target` fyller termostatbågen upp till satt temperatur, `current` (som förut) till aktuell. `target` är standard med `palette: homekit`. Avstängd termostat har tom båge i `target`-läget.
+- Rättning: bågen ritades inte alls på flikar där samma gradient-id låg i en dold flik först (t.ex. Klimat). Varje termostat har nu eget id.
+
 ## 0.12.3-sv.6 — ljusstyrka i HomeKit-stil
 
 - Ny konfiguration `light_slider`: `fill` gör hela lampkortet till reglage. Kortet fylls gult efter ljusstyrkan och man drar i sidled direkt på kortet (relativt, som i Apples Hem-app). Tryck öppnar detaljer som förut, strömknappen fungerar som förut och lodrät rörelse scrollar sidan. Tangentbord och skärmläsare använder ett dolt vanligt reglage.
