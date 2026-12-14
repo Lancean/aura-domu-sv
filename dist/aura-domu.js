@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.4 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.5 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -38,6 +38,35 @@ button svg{flex:none}
 .quiet:active,.theme:active,.preset:active,.round:active,.mini:active,.toggle:active,.arrow:active,.activity button:active{box-shadow:var(--sunken-sm)}
 .preset[aria-pressed=true],.toggle[aria-pressed=true]{background:var(--concave);border-color:transparent;color:var(--accent);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
 .search,.filter{border:1px solid transparent;background:var(--concave);box-shadow:var(--sunken-sm);border-radius:14px;min-height:44px;padding:0 14px}
+
+/* ---------- palette: homekit (Apple Hem-stil, ljust + mörkt) ---------- */
+.aura[data-palette=homekit]{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Roboto,system-ui,sans-serif;
+  --base:#f2f2f7;--high:#ffffff;--low:#ececf1;--edge:#0000000a;--glint:#ffffffcc;--lift:#ffffff00;--drop:#0000001f;--inset:#0000000d;--tint:#ffe2b8;
+  --ink:#1c1c1e;--muted:#6e6e73;--symbol:#aeaeb2;--accent:#ff9500;--hot:#ffb340;--wash:#fff1db;--aqua:#30b0c7;--good:#34c759;--warn:#ff9500;--bad:#ff3b30;
+  --convex:var(--high);--concave:#e9e9ee;
+  --raised:0 1px 2px #0000000d,0 10px 28px -14px #0000002e;
+  --raised-sm:0 1px 2px #0000000d,0 6px 16px -10px #00000026;
+  --raised-xs:0 1px 2px #00000012;
+  --sunken:inset 0 1px 2px #0000000a;--sunken-sm:inset 0 1px 2px #0000000a;
+  background:radial-gradient(120% 70% at 15% -10%,#ffe7c7 0%,transparent 55%),radial-gradient(90% 60% at 100% 0%,#dbe9ff 0%,transparent 60%),#f2f2f7 fixed}
+.aura[data-palette=homekit][data-theme=dark]{
+  --base:#000000;--high:#1c1c1e;--low:#141416;--edge:#ffffff12;--glint:#ffffff1a;--lift:#ffffff00;--drop:#000000a6;--inset:#00000066;--tint:#5a3a12;
+  --ink:#f5f5f7;--muted:#98989f;--symbol:#636366;--accent:#ff9f0a;--hot:#ffb340;--wash:#3a2a12;--aqua:#40c8e0;--good:#30d158;--warn:#ffd60a;--bad:#ff453a;
+  --convex:var(--high);--concave:#2c2c2e;
+  --raised:0 1px 0 #ffffff0d inset,0 12px 30px -16px #000000cc;
+  --raised-sm:0 1px 0 #ffffff0a inset,0 8px 20px -12px #000000b3;
+  --raised-xs:0 1px 0 #ffffff0a inset;
+  --sunken:inset 0 1px 2px #00000080;--sunken-sm:inset 0 1px 2px #00000080;
+  background:radial-gradient(120% 70% at 15% -10%,#3a2410 0%,transparent 55%),radial-gradient(90% 60% at 100% 0%,#0f2240 0%,transparent 60%),#000 fixed}
+.aura[data-palette=homekit] .stage,.aura[data-palette=homekit] .weather-hero{background:var(--convex);box-shadow:var(--raised)}
+.aura[data-palette=homekit] .stage{--signal:#c76a00;--signal-glow:#ff950033}
+.aura[data-palette=homekit][data-theme=dark] .stage{--signal:#ffcc80;--signal-glow:#ff9f0a2e}
+.aura[data-palette=homekit] .room-banner,.aura[data-palette=homekit] .status-banner{background:var(--convex);box-shadow:var(--raised-sm)}
+.aura[data-palette=homekit] .nav{background:color-mix(in srgb,var(--high) 70%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--raised-xs)}
+.aura[data-palette=homekit] .nav [aria-current=page]{background:var(--accent);color:#fff;border-color:transparent}
+.aura[data-palette=homekit] .tile.active,.aura[data-palette=homekit] .room.active{background:var(--high);box-shadow:var(--raised),inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
+.aura[data-palette=homekit] .bulb[aria-pressed=true]{background:#ffcc00;color:#1c1c1e;box-shadow:0 0 18px -4px #ffcc0099}
+.aura[data-palette=homekit] .entity[data-on=true] .entity-icon{background:#ffcc00;color:#1c1c1e;border-color:transparent}
 
 /* ---------- góra ---------- */
 .top{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
@@ -870,6 +899,7 @@ class AuraDomu extends HTMLElement {
 
   setConfig(config) {
     this.config = config || {};
+    try { this.themeMode = localStorage.getItem(this.sk('theme')) || 'auto'; } catch {}
     this.applyLang();
     this.invalidate();
     this.queue();
@@ -1497,7 +1527,9 @@ class AuraDomu extends HTMLElement {
   }
   // ukryte zakładki: `hidden_tabs` z konfiguracji to ustawienie domyślne, a przełączniki w Ustawieniach
   // zapisują wybór tego urządzenia w localStorage (jak motyw) — karta nigdy nie zapisuje konfiguracji pulpitu
-  tabPrefs() { try { return JSON.parse(localStorage.getItem('aura-domu:tabs') || '{}') || {}; } catch { return {}; } }
+  // `storage_id`: egen nyckel per dashboard så att tema/flikval inte delas mellan t.ex. Aura och Home
+  sk(name) { const id = this.config?.storage_id; return id ? `aura-domu:${id}:${name}` : `aura-domu:${name}`; }
+  tabPrefs() { try { return JSON.parse(localStorage.getItem(this.sk('tabs')) || '{}') || {}; } catch { return {}; } }
   hiddenTabs() {
     const base = Array.isArray(this.config?.hidden_tabs) ? this.config.hidden_tabs : [], prefs = this.tabPrefs();
     return Object.keys(tabNames).filter(key=>typeof prefs[key] === 'boolean' ? prefs[key] : base.includes(key));
@@ -1505,7 +1537,7 @@ class AuraDomu extends HTMLElement {
   toggleTab(key) {
     const prefs = this.tabPrefs();
     prefs[key] = !this.hiddenTabs().includes(key);
-    try { localStorage.setItem('aura-domu:tabs',JSON.stringify(prefs)); } catch {}
+    try { localStorage.setItem(this.sk('tabs'),JSON.stringify(prefs)); } catch {}
     this.queue();
   }
   tabVisible(key) { return this.tabAvailable(key) && !this.hiddenTabs().includes(key); }
@@ -1519,6 +1551,7 @@ class AuraDomu extends HTMLElement {
     const {page} = this.ui;
     this.theme = this.themeMode === 'auto' ? (this.darkQuery.matches ? 'dark' : 'light') : this.themeMode;
     this.root.dataset.theme = this.theme;
+    if (this.config?.palette) this.root.dataset.palette = this.config.palette; else delete this.root.dataset.palette;
     this.$('#brand').textContent = this.config?.title || 'Aura domu';
     const online = Boolean(this._hass && this._hass.connected !== false);
     this.$('#connection').toggleAttribute('data-offline',!online);
@@ -1793,12 +1826,12 @@ class AuraDomu extends HTMLElement {
   /* ---------- elpris per kvart/timme: stapeldiagram idag + imorgon ---------- */
   // energy_page.price_chart: { entity } (attribut med dagens/morgondagens priser) eller { nordpool: {config_entry, area} } + vat/markup/extra_entities
   priceView() {
-    if (!this.pcView) { try { this.pcView = JSON.parse(localStorage.getItem('aura-domu:price') || '{}') || {}; } catch { this.pcView = {}; } }
+    if (!this.pcView) { try { this.pcView = JSON.parse(localStorage.getItem(this.sk('price')) || '{}') || {}; } catch { this.pcView = {}; } }
     return this.pcView;
   }
   setPriceView(key,value) {
     this.pcView = {...this.priceView(),[key]:value,pick:null};
-    try { const {res,range} = this.pcView; localStorage.setItem('aura-domu:price',JSON.stringify({res,range})); } catch {}
+    try { const {res,range} = this.pcView; localStorage.setItem(this.sk('price'),JSON.stringify({res,range})); } catch {}
     this.queue();
   }
 
@@ -2391,7 +2424,7 @@ class AuraDomu extends HTMLElement {
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
     if (act === 'theme' || act === 'theme-mode') {
       this.themeMode = act === 'theme' ? (this.theme === 'dark' ? 'light' : 'dark') : button.dataset.mode;
-      try { localStorage.setItem('aura-domu:theme',this.themeMode); } catch {}
+      try { localStorage.setItem(this.sk('theme'),this.themeMode); } catch {}
       this.queue();
     }
     if (act === 'lang-mode') {
@@ -2556,7 +2589,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.5 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
