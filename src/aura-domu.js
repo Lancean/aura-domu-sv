@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.12.3-sv.5 (svensk fork: svenska + engelska, utan F1)
+// Aura domu — karta Home Assistanta · v0.12.3-sv.6 (svensk fork: svenska + engelska, utan F1)
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -67,6 +67,14 @@ button svg{flex:none}
 .aura[data-palette=homekit] .tile.active,.aura[data-palette=homekit] .room.active{background:var(--high);box-shadow:var(--raised),inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
 .aura[data-palette=homekit] .bulb[aria-pressed=true]{background:#ffcc00;color:#1c1c1e;box-shadow:0 0 18px -4px #ffcc0099}
 .aura[data-palette=homekit] .entity[data-on=true] .entity-icon{background:#ffcc00;color:#1c1c1e;border-color:transparent}
+/* ljusstyrka som fyllnad (light_slider: fill): hela kortet är reglaget, dra i sidled */
+.entity.fill-dim{isolation:isolate;flex-wrap:nowrap;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.entity.fill-dim[data-on=true]{background:var(--convex)}
+.dim-fill{position:absolute;inset:0 auto 0 0;width:var(--b,0%);z-index:-1;pointer-events:none;background:color-mix(in srgb,#ffcc00 38%,var(--high));border-right:1px solid color-mix(in srgb,#ffcc00 60%,transparent);transition:width .25s ease}
+.aura[data-theme=dark] .dim-fill{background:linear-gradient(90deg,color-mix(in srgb,#ff9f0a 30%,var(--high)),color-mix(in srgb,#ffcc00 36%,var(--high)));border-right-color:#ffcc0080}
+.fill-dim.dragging .dim-fill{transition:none}
+.fill-dim .entity-main{cursor:inherit}
+.dim.dim-sr{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 
 /* ---------- góra ---------- */
 .top{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
@@ -1003,6 +1011,10 @@ class AuraDomu extends HTMLElement {
     this.root.addEventListener('pointerdown',ev => { if (ev.target.matches?.('.dim')) this.dragging = true; });
     if (!this.pointerBound) { this.pointerBound = true; for (const type of ['pointerup','pointercancel']) window.addEventListener(type,() => { this.dragging = false; }); }
     this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});
+    this.root.addEventListener('pointerdown',ev => this.fillStart(ev));
+    this.root.addEventListener('pointermove',ev => this.fillMove(ev));
+    for (const type of ['pointerup','pointercancel']) this.root.addEventListener(type,ev => this.fillEnd(ev,type === 'pointercancel'));
+    this.root.addEventListener('click',ev => { if (this.fillSuppress) { this.fillSuppress = false; ev.preventDefault(); ev.stopImmediatePropagation(); } },true);
     this.root.addEventListener('pointerout',ev => {
       if (this.litTile && (!ev.relatedTarget || !this.litTile.contains(ev.relatedTarget))) this.resetTileLight();
     });
@@ -1038,6 +1050,7 @@ class AuraDomu extends HTMLElement {
     const focus = this.shadowRoot.activeElement;
     // nie przerywaj przeciągania suwaka jasności
     if (focus?.matches?.('.dim') && container.contains(focus) && this.dragging) return;
+    if (this.fillDrag && container.contains(this.fillDrag.el)) return;
     const key = focus && container.contains(focus) && focus.dataset.id;
     if (this.litTile && container.contains(this.litTile)) this.resetTileLight();
     this.signatures[selector] = value;
@@ -1529,6 +1542,8 @@ class AuraDomu extends HTMLElement {
   // zapisują wybór tego urządzenia w localStorage (jak motyw) — karta nigdy nie zapisuje konfiguracji pulpitu
   // `storage_id`: egen nyckel per dashboard så att tema/flikval inte delas mellan t.ex. Aura och Home
   sk(name) { const id = this.config?.storage_id; return id ? `aura-domu:${id}:${name}` : `aura-domu:${name}`; }
+  // reglage för ljusstyrka: `light_slider: fill` (HomeKit, standard med palette homekit) eller `range` (vanlig slider)
+  fillDim() { const mode = this.config?.light_slider; return mode ? mode === 'fill' : this.config?.palette === 'homekit'; }
   tabPrefs() { try { return JSON.parse(localStorage.getItem(this.sk('tabs')) || '{}') || {}; } catch { return {}; } }
   hiddenTabs() {
     const base = Array.isArray(this.config?.hidden_tabs) ? this.config.hidden_tabs : [], prefs = this.tabPrefs();
@@ -1650,10 +1665,11 @@ class AuraDomu extends HTMLElement {
     const dimmable = row.domain === 'light' && row.state === 'on' && row.attrs.brightness != null && !(row.attrs.supported_color_modes || []).every(mode=>mode === 'onoff');
     const warn = item.warn ?? (!available(row) || (row.domain === 'binary_sensor' && row.state === 'on' && (criticalClasses.has(row.attrs.device_class) || row.attrs.device_class === 'problem')));
     const glyph = item.glyph || (item.type && sensorGlyph[item.type]) || glyphFor[row.domain];
-    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn)}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
+    const fill = dimmable && this.fillDim(), pct = dimmable ? Math.round(row.attrs.brightness / 2.55) : 0;
+    return `<article class="entity${fill ? ' fill-dim' : dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn)}"${fill ? ` data-id="${id}" style="--b:${pct}%"` : ''}>${fill ? '<span class="dim-fill" aria-hidden="true"></span>' : ''}<button class="entity-main" data-act="details" data-id="${id}" title="${id}">
       <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}</span></span></button>
       ${extra}${canToggle ? `<button class="toggle" data-act="toggle" data-id="${id}" aria-label="${T('Zasilanie')} · ${label}" aria-pressed="${row.state === 'on'}" ${this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}</button>` : ''}
-      ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
+      ${dimmable ? `<input class="dim${fill ? ' dim-sr' : ''}" type="range" min="1" max="100" value="${pct}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
   }
 
   // podgląd odświeżany co 30 s (token z entity_picture HA zmienia się sam); stuknięcie = okno HA z obrazem na żywo
@@ -2491,6 +2507,39 @@ class AuraDomu extends HTMLElement {
     await this.call(id,domain,entity.state === 'on' ? 'turn_off' : 'turn_on',{entity_id:id},'Home Assistant nie przyjął polecenia.');
   }
 
+  // HomeKit-reglage: tryck = som vanligt (detaljer / strömknapp), dra i sidled = ljusstyrka relativt startläget
+  fillStart(ev) {
+    const el = ev.target.closest?.('.fill-dim');
+    if (!el || ev.button > 0 || ev.target.closest('.toggle,.entity-extra')) return;
+    const b0 = parseFloat(el.style.getPropertyValue('--b')) || 0;
+    this.fillDrag = {el,id:el.dataset.id,x0:ev.clientX,y0:ev.clientY,b0,b:b0,w:el.getBoundingClientRect().width || 1,moved:false,pid:ev.pointerId};
+  }
+  fillMove(ev) {
+    const d = this.fillDrag;
+    if (!d || ev.pointerId !== d.pid) return;
+    const dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
+    if (!d.moved) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { this.fillDrag = null; return; }
+      if (Math.abs(dx) < 6) return;
+      d.moved = true; d.el.classList.add('dragging');
+      try { d.el.setPointerCapture(ev.pointerId); } catch {}
+    }
+    d.b = Math.max(1,Math.min(100,Math.round(d.b0 + dx / d.w * 100)));
+    d.el.style.setProperty('--b',`${d.b}%`);
+    const st = d.el.querySelector('.entity-state');
+    if (st) st.textContent = st.textContent.replace(/\d+\s?%/,`${d.b}%`);
+  }
+  fillEnd(ev,cancel) {
+    const d = this.fillDrag;
+    if (!d || ev.pointerId !== d.pid) return;
+    this.fillDrag = null;
+    d.el.classList.remove('dragging');
+    if (!d.moved) return;
+    this.fillSuppress = true;
+    setTimeout(() => { this.fillSuppress = false; },350);
+    if (!cancel && d.b !== d.b0) void this.dim(d.id,d.b); else this.queue();
+  }
+
   async dim(id,pct) {
     if (!id || !Number.isFinite(pct)) return;
     await this.call(id,'light','turn_on',{entity_id:id,brightness_pct:Math.max(1,Math.min(100,Math.round(pct)))},'Nie udało się zmienić jasności.');
@@ -2589,7 +2638,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.12.3-sv.5 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.12.3-sv.6 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
